@@ -8,3 +8,15 @@ dependencies/birt/report_default/*
 !dependencies/birt/report_default/.gitkeep
 !dependencies/birt/report_default/example_chart.rptdesign
 !dependencies/birt/report_default/example_simple.rptdesign
+# Downloaded upstream distributions and generated build trees
+4.25.0/*.zip
+4.25.0/*.zip.sha512
+4.25.0/.staging/
+4.25.0/build/
+custom/4.25.0/build/
+
+testdata/
+4.25.0/runtime-files.txt
+
+__pycache__/
+*.py[cod]

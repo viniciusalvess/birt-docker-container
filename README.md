@@ -1,212 +1,95 @@
-# BIRT Docker Repository
+# BIRT Docker Container
 
-## Introduction
+Docker image definitions and release automation for official Eclipse BIRT runtimes and the maintained Silvws custom distribution.
 
-This repository provides Docker images for running **Eclipse BIRT
-Runtime** in a containerized environment using **Apache Tomcat**.
+## Repository layout
 
-The project originally started to simplify running BIRT alongside custom
-applications. Earlier versions of the images include personal
-modifications required for specific use cases. Newer versions provide a
-**clean, generic BIRT runtime** extracted directly from the official
-distribution.
+- Root `X.Y.Z/` directories contain standard release definitions and local upstream runtime inputs.
+- `custom/X.Y.Z/` contains custom overlays and dependencies. `custom/4.14.0/` and `custom/4.17.0/` preserve legacy implementations.
+- `scripts/` contains runtime acquisition, preparation, build, test, and publishing tools.
+- `tests/` contains synthetic report/database fixtures and content, browser, auth, database, and image checks.
+- `docs/` contains architecture, customization, upgrade, security, staging, and validation documentation.
 
-------------------------------------------------------------------------
+Runtime ZIPs and extracted build trees are local/ignored. The official 4.25.0 ZIP is SHA-512 verified and unmodified.
 
-# Available BIRT Versions
+## 4.25.0 image tags
 
-  ------------------------------------------------------------------------
-  Version             Type             Description
-  ------------------- ---------------- -----------------------------------
-  **4.14.0**          Custom           Includes personal customizations to
-                                       support earlier application
-                                       integrations
+| Tag | Runtime | URL scheme profile |
+|---|---|---|
+| `viniciusalvess/birt-docker:4.25.0` | custom | production HTTPS scheme behind TLS proxy |
+| `viniciusalvess/birt-docker:4.25.0-dev` | custom | development HTTP |
+| `viniciusalvess/birt-docker:4.25.0-standard` | standard | production HTTPS scheme behind TLS proxy |
+| `viniciusalvess/birt-docker:4.25.0-standard-dev` | standard | development HTTP |
 
-  **4.17.0**          Custom           Includes personal customizations
+**Readiness: READY FOR STAGING WITH LIMITATIONS.** The fresh full suite passed 14/14 categories on 2026-12-02. Production use still requires LMS Admin staging review of the actual session datasource, report permissions/tenant predicates, cached report-document ownership and existing application report designs. No image has been published. Results are in [release validation](docs/release-validation-4.25.0.json) and [implementation progress](docs/implementation-progress.md).
 
-  **4.19.0**          Generic          Official BIRT runtime without
-                                       modifications
+## Quick start
 
-  **4.22.0**          Generic          Official BIRT runtime without
-                                       modifications (recommended)
-  ------------------------------------------------------------------------
+ROOT-compatible development image:
 
-The **4.22.0 image is the recommended version** for most users.
-
-------------------------------------------------------------------------
-
-# Quick Start
-
-If you simply want to run BIRT locally without building the image
-yourself, the easiest method is using **Docker Compose**.
-
-This repository also allows you to build the image locally if needed.
-
-------------------------------------------------------------------------
-
-# Build the Image Locally
-
-Navigate to the desired version directory (for example `4.22.0`) and
-build the Docker image.
-
-``` bash
-docker build -t your-registry/birt-docker:4.22.0 -f ./Dockerfile .
-```
-
-------------------------------------------------------------------------
-
-# Running the Container Without Docker Compose
-
-You can run the container directly using Docker:
-
-``` bash
-docker run -d \
-  --name birt \
-  --network your-docker-network-if-you-have-one \
-  -p 9999:8080 \
-  --env-file ./.env \
-  -v /your-volume-path:/usr/local/tomcat/webapps/ROOT/report \
-  your-registry/birt-docker:4.22.0
-```
-
-### Parameters
-
-  -----------------------------------------------------------------------
-  Option                              Description
-  ----------------------------------- -----------------------------------
-  `-p 9999:8080`                      Exposes the BIRT web viewer at
-                                      `http://localhost:9999`
-
-  `--env-file`                        Loads database configuration
-                                      variables
-
-  `-v`                                Mounts your report directory into
-                                      the container
-
-  `--network`                         Optional network if the container
-                                      must communicate with other
-                                      containers
-  -----------------------------------------------------------------------
-
-------------------------------------------------------------------------
-
-# Running with Docker Compose
-
-Using Docker Compose simplifies configuration and startup.
-
-Example `docker-compose.yml`:
-
-``` yaml
+```yaml
 services:
   birt:
-    image: viniciusalvess/birt-docker:4.22.0
-    container_name: birt
-    ports:
-      - "9999:8080"
+    image: viniciusalvess/birt-docker:4.25.0-dev
+    environment:
+      BIRT_CONTEXT_PATH: ROOT
     volumes:
       - ./reports:/usr/local/tomcat/webapps/ROOT/report
-    env_file:
-      - .env
-    restart: unless-stopped
+    ports: ["8080:8080"]
 ```
 
-### Development Mode (HTTP)
+Named context with stable external report mount:
 
-If you want to run BIRT locally **without HTTPS**, replace the image
-with:
-
-    viniciusalvess/birt-docker:4.22.0-dev
-
-This development image is configured for easier local testing.
-
-------------------------------------------------------------------------
-
-# Environment Configuration
-
-Database connection settings are passed using the `JAVA_OPTS`
-environment variable.
-
-Example `.env` file:
-
-``` bash
-# MySQL Example
-JAVA_OPTS="
--Ddb.server=10.0.0.142
--Ddb.port=3306
--Ddb.username=root
--Ddb.password=root
--Ddb.database=devdb
--Ddb.jndiname=jdbc/birtdbcontext
--Ddb.driverclass=com.mysql.cj.jdbc.Driver
--Ddb.type=mysql
--DuseSessionId=false
--Duser.country=US
--Duser.language=en
--Duser.locale=en_US
--DBIRT_VIEWER_LOCALE=en_US
-"
+```yaml
+services:
+  birt:
+    image: viniciusalvess/birt-docker:4.25.0
+    environment:
+      BIRT_CONTEXT_PATH: birt-reports
+      BIRT_USE_SESSION_ID: "true"
+    env_file: [.env.birt]
+    volumes:
+      - ./reports:/opt/birt/reports
+    expose: ["8080"]
 ```
 
-### Firebird Example
+The named context is served at `/birt-reports/`; proxy the complete prefix to port 8080. No prefix stripping or root-level `/webcontent/` route is needed. See [LMS Admin staging](docs/lms-admin.md) and [reverse proxy configuration](docs/reverse-proxy.md).
 
-``` bash
-#JAVA_OPTS="
--Ddb.server=host.docker.internal
--Ddb.port=3050
--Ddb.username=sysdba
--Ddb.password=yourpass
--Ddb.database=/path-to-database.fdb
--Ddb.jndiname=jdbc/birtdbcontext
--Ddb.driverclass=org.firebirdsql.jdbc.FBDriver
--Ddb.type=firebirdsql
--DuseSessionId=false
--Duser.country=BR
--Duser.language=pt
--Duser.locale=pt_BR
--DBIRT_VIEWER_LOCALE=pt_BR
-"
+## Prepare and validate releases
+
+PowerShell on Windows:
+
+```powershell
+./scripts/prepare-release.ps1 4.25.0 -Build -Test
 ```
 
-------------------------------------------------------------------------
+Git Bash/Linux/macOS:
 
-# Reports Directory
+```bash
+./scripts/prepare-release.sh 4.25.0 --build --test
+```
 
-Reports must be mounted inside the container at:
+The complete test runner requires the isolated Docker services and environment documented in [testing](docs/testing.md). Smoke tests only prove startup; the full suite checks report contents, exports, database integration, authentication, browsers, proxying, and mounts. Missing services or a failing required category returns nonzero.
 
-    /usr/local/tomcat/webapps/ROOT/report
+Publishing is separate. Dry run:
 
-Example structure:
+```powershell
+./scripts/publish-image.ps1 4.25.0 -All -DryRun
+```
 
-    reports/
-     ├── invoice.rptdesign
-     ├── membership-summary.rptdesign
-     └── financial-report.rptdesign
+```bash
+./scripts/publish-image.sh 4.25.0 --all --dry-run
+```
 
-------------------------------------------------------------------------
+Publishing rules, remote-tag error handling, and mock tests are documented in [docs/publishing.md](docs/publishing.md). Only after explicit release authorization: `./scripts/publish-image.ps1 4.25.0 -All -Authorize` or `./scripts/publish-image.sh 4.25.0 --all --authorize`. Scripts refuse to overwrite existing release tags and never update `latest`.
 
-# Accessing the BIRT Viewer
+## Maintenance documentation
 
-Once the container is running, access the BIRT web viewer:
-
-    http://localhost:9999
-
-Example report URL:
-
-    http://localhost:9999/frameset?__report=report/invoice.rptdesign
-
-------------------------------------------------------------------------
-
-# Notes
-
--   The container runs BIRT using **Apache Tomcat**.
--   Reports must exist in the mounted `report` directory.
--   Ensure your database JDBC driver matches the configuration in
-    `JAVA_OPTS`.
--   Version `4.22.0` is recommended for new deployments.
-
-------------------------------------------------------------------------
-
-# License
-
-BIRT is distributed under the Eclipse Public License.\
-This repository only provides containerization for the runtime.
+- [AGENTS.md](AGENTS.md): future version preparation rules.
+- [Customization inventory](docs/customization-inventory.md)
+- [Architecture](docs/architecture.md)
+- [Upgrade guide](docs/upgrading-birt.md)
+- [Environment variables](docs/environment-variables.md)
+- [Security and authentication](docs/security.md)
+- [Functional testing](docs/testing.md)
+- [LMS Admin staging migration](docs/lms-admin.md)

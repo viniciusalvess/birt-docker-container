@@ -1,0 +1,5 @@
+pypdf==6.4.1
+openpyxl==3.1.5
+xlrd==2.0.2
+playwright==1.56.0
+PyMuPDF==1.26.6

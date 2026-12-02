@@ -1,0 +1,15 @@
+{
+  "version": "4.25.0",
+  "upstream_build": "202609090532",
+  "release_url": "https://download.eclipse.org/birt/updates/release/4.25.0/index.html",
+  "runtime_url": "https://download.eclipse.org/birt/updates/release/4.25.0/downloads/birt-runtime-4.25.0-202609090532.zip",
+  "runtime_filename": "birt-runtime-4.25.0-202609090532.zip",
+  "sha512": "f064d898edb2a8a2bcaabb11524d34feeaaa24ad3e8f2d83dde5a8af0d3ea9d92a777df48f19e08b213cece0beb63a5d820d9219e8f7a6463484e318cc128ff7",
+  "checksum_source": "https://download.eclipse.org/birt/updates/release/4.25.0/downloads/birt-runtime-4.25.0-202609090532.zip.sha512",
+  "java": "21 (runtime contains class file version 65)",
+  "servlet_api": "Jakarta Servlet 6.1; JSP 3.1",
+  "tomcat": "11.0.29",
+  "tomcat_image": "tomcat:11.0.29-jdk21-temurin-noble@sha256:06185715374f3f61789566da172a9d38a002da5a6fc946c6b05493df10dfbe13",
+  "tomcat_java": "Temurin 21.0.13.1+2",
+  "archive_layout": "WebViewerExample deployable viewer; ReportEngine engine and samples"
+}

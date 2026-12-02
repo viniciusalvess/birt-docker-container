@@ -1,0 +1,244 @@
+{
+  "version": "4.25.0",
+  "validated_at": "2026-12-02T19:19:59.960298+00:00",
+  "published": false,
+  "latest_tag_changed": false,
+  "staging_readiness": "READY FOR STAGING WITH LIMITATIONS",
+  "production_readiness": "NOT READY - LMS staging, report authorization and cached-document ownership validation remain outstanding",
+  "git_working_tree": {
+    "status": "dirty / uncommitted",
+    "summary": "Repository reorganization and implementation edits are present. Legacy paths appear as removals and new custom paths as additions. No upstream ZIP/extracted runtime trees are committed. No surrounding application or production infrastructure was modified."
+  },
+  "runtime": {
+    "archive": "birt-runtime-4.25.0-202609090532.zip",
+    "url": "https://download.eclipse.org/birt/updates/release/4.25.0/downloads/birt-runtime-4.25.0-202609090532.zip",
+    "sha512": "f064d898edb2a8a2bcaabb11524d34feeaaa24ad3e8f2d83dde5a8af0d3ea9d92a777df48f19e08b213cece0beb63a5d820d9219e8f7a6463484e318cc128ff7",
+    "sha512_verified": true,
+    "java": "21 / Temurin 21.0.13.1+2",
+    "tomcat": "11.0.29",
+    "tomcat_image": "tomcat:11.0.29-jdk21-temurin-noble@sha256:06185715374f3f61789566da172a9d38a002da5a6fc946c6b05493df10dfbe13",
+    "servlet_api": "Jakarta Servlet 6.1 / JSP 3.1",
+    "jdbc_drivers": [
+      {
+        "name": "MySQL Connector/J",
+        "version": "8.4.0",
+        "sha256": "d77962877d010777cff997015da90ee689f0f4bb76848340e1488f2b83332af5"
+      },
+      {
+        "name": "Jaybird",
+        "version": "5.0.3.java11",
+        "sha256": "865391278f57b91506101a3743257c4d44bf65008a0151c637bd1b31898f54cc"
+      }
+    ]
+  },
+  "images": [
+    {
+      "tag": "viniciusalvess/birt-docker:4.25.0",
+      "id": "sha256:d699e5e05c1d0ba4e148e88d82fcb7c17631960d4a1b353c64a089e09a36b736",
+      "variant": "custom",
+      "profile": "production",
+      "validation": "PASS",
+      "version": "4.25.0",
+      "tomcat": "11.0.29"
+    },
+    {
+      "tag": "viniciusalvess/birt-docker:4.25.0-dev",
+      "id": "sha256:c0a4a47eeca310e89a97cdc856cf0aeeb923a251b1f50afc49e2d2a287be12e1",
+      "variant": "custom",
+      "profile": "development",
+      "validation": "PASS",
+      "version": "4.25.0",
+      "tomcat": "11.0.29"
+    },
+    {
+      "tag": "viniciusalvess/birt-docker:4.25.0-standard",
+      "id": "sha256:5f39283099b1175ee596834dae337acec542eec101cb05d6525b01b9d07b7cc1",
+      "variant": "standard",
+      "profile": "production",
+      "validation": "PASS",
+      "version": "4.25.0",
+      "tomcat": "11.0.29"
+    },
+    {
+      "tag": "viniciusalvess/birt-docker:4.25.0-standard-dev",
+      "id": "sha256:d28d088c35d6d0c90688c6e85d13206b2b6ba771bee966d49e31eaf03b316902",
+      "variant": "standard",
+      "profile": "development",
+      "validation": "PASS",
+      "version": "4.25.0",
+      "tomcat": "11.0.29"
+    }
+  ],
+  "full_validation": {
+    "commands": [
+      "./scripts/prepare-release.ps1 4.25.0 -Build -Test",
+      "./scripts/prepare-release.sh 4.25.0 --build --test"
+    ],
+    "host": "Windows 11, Docker Desktop Linux containers, PowerShell and Git Bash; isolated MySQL, Firebird, BIRT and Nginx services",
+    "status": "PASS",
+    "categories_total": 14,
+    "categories_passed": 14,
+    "categories_failed": 0,
+    "categories_skipped": 0,
+    "current_aggregate": "testdata/release-validation-latest.json",
+    "category_results": [
+      {
+        "category": "mysql_synthetic_fixture",
+        "status": "PASS"
+      },
+      {
+        "category": "report_exports_standard_root",
+        "status": "PASS"
+      },
+      {
+        "category": "report_exports_custom_development_named",
+        "status": "PASS"
+      },
+      {
+        "category": "report_exports_custom_production_https_proxy",
+        "status": "PASS"
+      },
+      {
+        "category": "playwright_browsers",
+        "status": "PASS"
+      },
+      {
+        "category": "portuguese_locale",
+        "status": "PASS"
+      },
+      {
+        "category": "mysql_jndi_report",
+        "status": "PASS"
+      },
+      {
+        "category": "session_authentication_root",
+        "status": "PASS"
+      },
+      {
+        "category": "session_authentication_named",
+        "status": "PASS"
+      },
+      {
+        "category": "auth_database_unavailable_fail_closed",
+        "status": "PASS"
+      },
+      {
+        "category": "firebird_jndi_report_root",
+        "status": "PASS"
+      },
+      {
+        "category": "firebird_jndi_report_named",
+        "status": "PASS"
+      },
+      {
+        "category": "report_mount_restart",
+        "status": "PASS"
+      },
+      {
+        "category": "image_metadata_and_separation",
+        "status": "PASS"
+      }
+    ],
+    "runner_commands": [
+      "./scripts/full-validation.ps1 4.25.0",
+      "./scripts/full-validation.sh 4.25.0"
+    ]
+  },
+  "report_and_browser_assertions": {
+    "html_simple_and_chart_content": "PASS",
+    "pdf_signature_pages_and_expected_content": "PASS",
+    "xls_spreadsheetml_and_content": "PASS",
+    "xlsx_ooxml_workbook_and_expected_content": "PASS",
+    "browser_targets": [
+      "standard ROOT HTTP",
+      "custom named HTTP",
+      "custom named production HTTPS through isolated Nginx"
+    ],
+    "browser_assets_per_target": 81,
+    "browser_console_or_network_errors": 0,
+    "production_context_prefix_and_secure_cookie": "PASS",
+    "development_http_without_forced_https": "PASS",
+    "dynamic_docker_dns_after_backend_recreation": "PASS",
+    "mounted_report_restart_and_checksum_preservation": "PASS",
+    "portuguese_browser_xlsx_and_rendered_pdf": "PASS"
+  },
+  "authentication": {
+    "parameterized_session_validation": "PASS",
+    "session_expiration_and_identity_membership_checks": "PASS",
+    "missing_invalid_expired_injection_duplicate_and_mismatched_claim_tests": "PASS",
+    "database_unavailable_fail_closed": "PASS",
+    "server_side_session_for_subsequent_viewer_run_and_export": "PASS",
+    "report_level_authorization": "NOT PROVIDED BY AUTHENTICATION FILTER; caller and report query responsibility",
+    "cross_user_cached_document_ownership": "NOT FULLY VALIDATED; staging security test required",
+    "laravel_session_database_topology": "Confirm SESSION_CONNECTION is the datasource behind jdbc/birtdbcontext before enabling in staging",
+    "firebird_laravel_session_contract": "Not established; do not enable filter for Firebird without schema evidence"
+  },
+  "security_scan": {
+    "tool": "Docker Scout 1.16.1 quickview",
+    "images_scanned": 4,
+    "per_image_counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 49,
+      "low": 5
+    },
+    "note": "Point-in-time package scan. Review medium/low findings and rescan before production."
+  },
+  "publishing": {
+    "powershell_dry_run": "PASS",
+    "bash_dry_run": "PASS",
+    "pushed": false,
+    "latest_changed": false,
+    "remote_tags_overwritten": false
+  },
+  "limitations": [
+    "No LMS Admin staging integration was performed; validate its real session DB topology, session expiration, tenant behavior and report designs before broad staging use.",
+    "Authentication does not authorize every report or enforce row-level tenant constraints; review controllers, reports and DB grants.",
+    "Cached document ID ownership against cross-user reuse remains an explicit security validation item.",
+    "Representative report review was read-only. Existing report includes encoded design-time credentials, development JDBC settings and external logo URL; scrub/replace these in a staging copy before execution.",
+    "Certificates, report templates/libraries and other external-resource designs were not comprehensively executed.",
+    "Docker Scout reported medium and low findings; no critical or high findings were reported on the scanned local images."
+  ],
+  "release_workflow": {
+    "powershell": "PASS: verified archive, prepared standard/custom, built four tags, four ephemeral-port smoke checks, full suite",
+    "git_bash": "PASS: verified archive, prepared standard/custom, built four tags, four ephemeral-port smoke checks, full suite",
+    "startup_smoke_checks": 4
+  },
+  "supplemental_validations": [
+    {
+      "name": "custom_root_legacy_mount_restart",
+      "command": "python tests/custom_root_mount_validation.py",
+      "status": "PASS",
+      "image": "viniciusalvess/birt-docker:4.25.0-dev",
+      "checks": [
+        "ROOT legacy report bind mount",
+        "simple/chart HTML, PDF, XLS and XLSX content before and after restart",
+        "mounted report SHA-256 unchanged",
+        "Docker-assigned host port re-resolved after restart"
+      ]
+    },
+    {
+      "name": "unsafe_context_path_rejection",
+      "command": "python tests/context_validation.py 4.25.0",
+      "status": "PASS",
+      "images": "all four variants",
+      "cases": [
+        "../escape",
+        "reports/child",
+        "bad?context",
+        "a\\\\b"
+      ]
+    },
+    {
+      "name": "portuguese_utf8_number_currency_formatting",
+      "command": "python tests/prepare-synthetic-reports.py; start isolated custom development image with BIRT_VIEWER_LOCALE=pt_BR and JVM locale pt_BR; python tests/locale_validation.py",
+      "status": "PASS",
+      "checks": [
+        "actual Unicode Portuguese labels in browser, PDF and XLSX",
+        "pt_BR browser date output",
+        "pt_BR 12.345,67 number and R$ 1.234,56 currency assertions in browser and PDF",
+        "visually rendered PDF page"
+      ]
+    }
+  ]
+}
