@@ -240,5 +240,36 @@
         "visually rendered PDF page"
       ]
     }
-  ]
+  ],
+  "post_change_report_directory_restore": {
+    "recorded_at": "2026-12-02",
+    "change": "Custom image default report directory restored to /usr/local/tomcat/webapps/ROOT/report independent of BIRT_CONTEXT_PATH; BIRT_REPORT_DIR remains an optional override; Tomcat custom Host appBase is isolated.",
+    "build_command": "./scripts/build-image.ps1 4.25.0 -Variant custom -Profile production; ./scripts/build-image.ps1 4.25.0 -Variant custom -Profile development",
+    "custom_production_image": {
+      "tag": "viniciusalvess/birt-docker:4.25.0",
+      "id": "sha256:0f831dd39faea294da49ba664faf892411ce6a53ef6e3bae13c0025a3e58a046",
+      "status": "built; targeted smoke passed"
+    },
+    "custom_development_image": {
+      "tag": "viniciusalvess/birt-docker:4.25.0-dev",
+      "id": "sha256:ef8b77c8c7e8335c5bea88bf3afd0481a43e3cb658a3d37593d6c76affd67406",
+      "status": "built; targeted smoke passed"
+    },
+    "targeted_smoke": {
+      "context": "birt-reports",
+      "mount": "/usr/local/tomcat/webapps/ROOT/report",
+      "report_directory_environment_override": "omitted",
+      "checks": [
+        "context-aware health endpoint",
+        "deployed web.xml BIRT_VIEWER_WORKING_FOLDER equals legacy directory",
+        "Tomcat localhost Host appBase is /opt/birt/isolated-appbase and autoDeploy is false",
+        "frameset request with only __report=example_simple.rptdesign",
+        "actual PDF report output includes expected synthetic report parameter content",
+        "direct private report paths return 404"
+      ],
+      "status": "PASS"
+    },
+    "full_suite_rerun": false,
+    "note": "The full validation result above is historical and predates these custom image IDs. Full regression validation was not rerun for this small correction; the aggregate attempt during implementation was not used as acceptance."
+  }
 }

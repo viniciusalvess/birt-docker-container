@@ -77,6 +77,8 @@ python tests/custom_root_mount_validation.py
 
 This starts a uniquely named custom development container on an ephemeral localhost port, mounts only `testdata/reports` at `/usr/local/tomcat/webapps/ROOT/report`, validates simple and chart HTML/PDF/XLS/XLSX content, restarts the container, re-resolves Docker's published port, checks the mounted report checksum and repeats the content validation. The container is removed in `finally`; no external service is used.
 
+The custom default remains `/usr/local/tomcat/webapps/ROOT/report` for every context. The custom image isolates Tomcat's Host `appBase` so the engine can read mounted files without auto-deploying the legacy `webapps/ROOT` directory. For a small report-directory change, use the targeted health/configuration/report request instead of running the entire release suite unless full regression validation is requested.
+
 Validate context-path rejection across all four image variants with:
 
 ```powershell

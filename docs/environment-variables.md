@@ -4,7 +4,8 @@
 |---|---|---|---|
 | `BIRT_CONTEXT_PATH` | `ROOT` | all | `ROOT` or one path segment, e.g. `birt-reports`; no nesting/traversal. |
 | `BIRT_HTTPS_MODE` | image profile | all | `production` reports HTTPS/secure on connector 8080; `development` reports HTTP. Does not enable TLS. |
-| `BIRT_VIEWER_WORKING_FOLDER` | `/opt/birt/reports` | all | Filesystem report root. Existing ROOT `/usr/local/tomcat/webapps/ROOT/report` bind mount fallback is detected when explicitly mounted. |
+| `BIRT_REPORT_DIR` | `/usr/local/tomcat/webapps/ROOT/report` in custom images | custom | Optional absolute report root, independent of `BIRT_CONTEXT_PATH`. Example: `/opt/birt/reports`. It is written as `BIRT_VIEWER_WORKING_FOLDER` in the deployed web.xml. |
+| `BIRT_VIEWER_WORKING_FOLDER` | `/usr/local/tomcat/webapps/ROOT/report` in custom images | custom | Backward-compatible alias/override for the BIRT report root. `BIRT_REPORT_DIR` takes precedence if both are set. Existing ROOT volume mounts work unchanged under ROOT and named contexts. |
 | `JAVA_OPTS` | empty | custom | JVM flags; legacy `-Ddb.*` and `-DuseSessionId` contract retained. Never print values containing credentials. |
 | `DB_SERVER`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | unset | custom | Runtime JNDI DB settings. Keep credentials in secret/env files, not build args. |
 | `DB_JNDI_NAME` | `jdbc/birtdbcontext` | custom | JNDI resource name. |

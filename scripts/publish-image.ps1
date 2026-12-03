@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory=$true)][string]$Version,
     [switch]$All,
     [switch]$DryRun,
-    [switch]$Authorize
+    [switch]$Authorize,
+    [switch]$ReplaceExisting
 )
 
 $ErrorActionPreference = 'Stop'
@@ -105,7 +106,11 @@ if (-not $Authorize) { throw 'Publishing requires -Authorize.' }
 foreach ($item in $planned) {
     $inspection = Invoke-DockerCaptured @('manifest','inspect',$item.Image)
     if ($inspection.ExitCode -eq 0) {
-        throw "Remote tag already exists; refusing overwrite: $($item.Image)"
+        if (-not $ReplaceExisting) {
+            throw "Remote tag already exists; refusing overwrite: $($item.Image). Use -ReplaceExisting together with -Authorize to explicitly replace existing tags."
+        }
+        Write-Warning "Remote tag exists and replacement was explicitly authorized: $($item.Image)"
+        continue
     }
     if (-not (Test-DefinitiveMissingManifest $inspection.Output)) {
         throw "Could not confirm that remote tag is absent; refusing to publish $($item.Image) (docker exit $($inspection.ExitCode)): $($inspection.Output)"

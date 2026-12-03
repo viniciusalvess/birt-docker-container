@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-version=${1:?usage: publish-image.sh VERSION --all [--dry-run] [--authorize]}
+version=${1:?usage: publish-image.sh VERSION --all [--dry-run] [--authorize] [--replace-existing]}
 shift
 all=0
 dry=0
 authorize=0
+replace_existing=0
 while (($#)); do
   case "$1" in
     --all) all=1 ;;
     --dry-run) dry=1 ;;
     --authorize) authorize=1 ;;
+    --replace-existing) replace_existing=1 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -69,7 +71,11 @@ fi
 # as absence. Authentication, rate-limit, connectivity and unknown errors fail closed.
 for image in "${images[@]}"; do
   if output=$(docker manifest inspect "$image" 2>&1); then
-    echo "Remote tag already exists; refusing overwrite: $image" >&2
+    if ((replace_existing)); then
+      echo "Remote tag exists and replacement was explicitly authorized: $image"
+      continue
+    fi
+    echo "Remote tag already exists; refusing overwrite: $image. Use --replace-existing together with --authorize to explicitly replace existing tags." >&2
     exit 5
   else
     code=$?

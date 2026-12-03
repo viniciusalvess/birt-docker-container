@@ -20,7 +20,6 @@ services:
     environment:
       BIRT_CONTEXT_PATH: birt-reports
       BIRT_USE_SESSION_ID: "true"
-      BIRT_VIEWER_WORKING_FOLDER: /opt/birt/reports
       BIRT_VIEWER_LOCALE: pt_BR
       TZ: America/Sao_Paulo
       # Set lifetime to the Laravel session lifetime in seconds; default here is 120 minutes.
@@ -30,7 +29,7 @@ services:
     env_file:
       - .env.birt
     volumes:
-      - franken_birt_reports:/opt/birt/reports
+      - franken_birt_reports:/usr/local/tomcat/webapps/ROOT/report
     expose:
       - "8080"
     restart: unless-stopped
@@ -50,7 +49,7 @@ Configure `.env.birt` using the values from the existing secret store, not this 
 
 ### Report deployment script and volume
 
-The preferred BIRT report directory is `/opt/birt/reports`, regardless of ROOT or named context. The app side of the shared volume can remain at its existing `$FRANKEN_APP_BIRT_REPORTS_PATH`; change the BIRT service's mount destination to `/opt/birt/reports`. Keep the existing seed script behavior: `deployment/apps/lms-admin/alpine/franken/scripts/seed-reports.sh` should continue copying only when appropriate and must not use `APP_SYNC_BIRT_REPORTS_FORCE=true` against the existing volume. Verify the script's destination is the shared source directory mounted by BIRT. Back up first; compare before/after checksums. Do not move or delete the volume contents. ROOT installations can instead keep the legacy bind mount `/usr/local/tomcat/webapps/ROOT/report`; named context deployments should use `/opt/birt/reports`.
+The custom image's default working folder remains `/usr/local/tomcat/webapps/ROOT/report` for ROOT and named contexts. Keep the current Jenkins/report seeding source and existing volume; if its contents are already presented to the report container at that path, no deployment-script change is needed. The legacy path is deliberately independent from `BIRT_CONTEXT_PATH`. For a future migration to `/opt/birt/reports`, set `BIRT_REPORT_DIR=/opt/birt/reports` and change only the container-side mount destination after validating the existing volume; no report copy or move is needed. The `deployment/apps/lms-admin/alpine/franken/scripts/seed-reports.sh` behavior should remain copy-if-needed and must not force-overwrite an existing volume. Back up and compare checksums before any mount-path migration.
 
 ### Health check
 
@@ -115,7 +114,7 @@ Create a bypass rule for authenticated/dynamic BIRT paths: `/birt-reports/frames
 
 1. Back up report volume, capture file hashes, note current image tag and proxy configuration. Keep old 4.17.0 image available for rollback.
 2. Confirm Laravel session DB topology and configured expiry match the datasource and `birt.session.lifetime.seconds`. Use only authorized staging credentials.
-3. Start the new image with `/opt/birt/reports`, named `birt-reports` context, auth enabled and existing `jdbc/birtdbcontext` JNDI settings. Check context-aware health.
+3. Start the new image with the existing `/usr/local/tomcat/webapps/ROOT/report` volume destination, named `birt-reports` context, auth enabled and existing `jdbc/birtdbcontext` JNDI settings. Do not set `BIRT_REPORT_DIR` unless intentionally choosing another directory. Check context-aware health.
 4. Update staging NPM to forward `/birt-reports/` without prefix stripping or a separate webcontent route. Confirm certificate/forwarded-scheme behavior and no mixed content.
 5. Confirm existing LMS URLs still include `__sid`, `__userid`, `__tenantid`, `__user_uuid`, `__tenant_uuid`; test expired/invalid sessions and confirm no token appears in logs.
 6. Seed reports without force-overwrite. Verify the report volume hashes remain intact and assets, templates, libraries and relative resources resolve.

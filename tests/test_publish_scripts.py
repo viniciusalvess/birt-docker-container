@@ -130,12 +130,16 @@ class PublishScriptTests(unittest.TestCase):
                     command.append("-Authorize")
                 if scenario.get("dry_run"):
                     command.append("-DryRun")
+                if scenario.get("replace_existing"):
+                    command.append("-ReplaceExisting")
             else:
                 command = [executable, str(SH_SCRIPT), VERSION, "--all"]
                 if scenario.get("authorize"):
                     command.append("--authorize")
                 if scenario.get("dry_run"):
                     command.append("--dry-run")
+                if scenario.get("replace_existing"):
+                    command.append("--replace-existing")
 
             result = subprocess.run(command, cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
             calls = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()] if log.exists() else []
@@ -145,6 +149,8 @@ class PublishScriptTests(unittest.TestCase):
         scenarios = {
             "new remote tag publishes": {"authorize": True, "expected": 0, "push_count": 4},
             "existing remote tag blocks overwrite": {"authorize": True, "manifest": "exists", "expected": "nonzero", "push_count": 0},
+            "existing remote tags replace only with explicit opt-in": {"authorize": True, "replace_existing": True, "manifest": "exists", "expected": 0, "push_count": 4},
+            "replacement flag does not replace publishing authorization": {"replace_existing": True, "manifest": "exists", "expected": "nonzero", "push_count": 0},
             "Docker Hub auth failure blocks publish": {"authorize": True, "manifest": "auth", "expected": "nonzero", "push_count": 0},
             "registry rate limit blocks publish": {"authorize": True, "manifest": "rate-limit", "expected": "nonzero", "push_count": 0},
             "registry connection failure blocks publish": {"authorize": True, "manifest": "network", "expected": "nonzero", "push_count": 0},
@@ -173,6 +179,12 @@ class PublishScriptTests(unittest.TestCase):
                         first_push = next(i for i, call in enumerate(calls) if call and call[0] == "push")
                         self.assertTrue(all(call[:2] == ["manifest", "inspect"] for call in calls[first_push - 4:first_push]))
                         self.assertIn("Publishing completed", result.stdout)
+                    if label == "existing remote tags replace only with explicit opt-in":
+                        manifests = [call for call in calls if call[:2] == ["manifest", "inspect"]]
+                        self.assertEqual(len(manifests), 4, result.stdout)
+                        first_push = next(i for i, call in enumerate(calls) if call and call[0] == "push")
+                        self.assertTrue(all(call[:2] == ["manifest", "inspect"] for call in calls[first_push - 4:first_push]))
+                        self.assertIn("replacement was explicitly authorized", result.stdout.lower())
                     if label in ("Docker Hub auth failure blocks publish", "registry connection failure blocks publish"):
                         self.assertNotIn("manifest is absent", result.stdout.lower())
                     if label == "missing local image blocks before registry":
@@ -180,6 +192,8 @@ class PublishScriptTests(unittest.TestCase):
                     if label == "dry run does not inspect registry or push":
                         self.assertFalse(any(call[:2] == ["manifest", "inspect"] for call in calls), result.stdout)
                     if label == "missing authorization blocks publish":
+                        self.assertFalse(any(call[:2] == ["manifest", "inspect"] for call in calls), result.stdout)
+                    if label == "replacement flag does not replace publishing authorization":
                         self.assertFalse(any(call[:2] == ["manifest", "inspect"] for call in calls), result.stdout)
                     if label == "push failure stops remaining pushes":
                         self.assertIn("Docker push failed", result.stdout)

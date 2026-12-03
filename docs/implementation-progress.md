@@ -12,6 +12,8 @@ Updated 2026-12-02 after fresh PowerShell and Git Bash full-suite runs. All inte
 
 ## Final full validation
 
+This section records the completed full validation of the prior 4.25.0 image set. The report-directory correction and current custom image IDs are recorded under “Backward-compatible report-directory correction” below; the prior full-suite result does not apply to those IDs.
+
 Fresh end-to-end release commands executed on Windows PowerShell and Git Bash on 2026-12-02:
 
 ```powershell
@@ -57,10 +59,10 @@ Four current local images exist with validated labels (`version=4.25.0`, variant
 
 | Tag | Variant / profile | Local image ID |
 |---|---|---|
-| `viniciusalvess/birt-docker:4.25.0` | custom / production | `sha256:d699e5e05c1d0ba4e148e88d82fcb7c17631960d4a1b353c64a089e09a36b736` |
-| `viniciusalvess/birt-docker:4.25.0-dev` | custom / development | `sha256:c0a4a47eeca310e89a97cdc856cf0aeeb923a251b1f50afc49e2d2a287be12e1` |
-| `viniciusalvess/birt-docker:4.25.0-standard` | standard / production | `sha256:5f39283099b1175ee596834dae337acec542eec101cb05d6525b01b9d07b7cc` |
-| `viniciusalvess/birt-docker:4.25.0-standard-dev` | standard / development | `sha256:d28d088c35d6d0c90688c6e85d13206b2b6ba771bee966d49e31eaf03b316902` |
+| `viniciusalvess/birt-docker:4.25.0` | custom / production | `sha256:0f831dd39faea294da49ba664faf892411ce6a53ef6e3bae13c0025a3e58a046` |
+| `viniciusalvess/birt-docker:4.25.0-dev` | custom / development | `sha256:ef8b77c8c7e8335c5bea88bf3afd0481a43e3cb658a3d37593d6c76affd67406` |
+| `viniciusalvess/birt-docker:4.25.0-standard` | standard / production | `sha256:65b3bcf55d18b2322b97f1fed81b3684e05d7fcbb97321e12c2e295b68dd7976` |
+| `viniciusalvess/birt-docker:4.25.0-standard-dev` | standard / development | `sha256:f645b735d0d5a0587cf45308121a3897ab262333e4e3400f07bcc6dc4d2fac8e` |
 
 PowerShell and Git Bash `publish-image` dry runs both verified the four local images and metadata and printed the intended `docker push` commands. Neither pushed an image; `latest` was not modified. Docker Scout 1.16.1 quickview of the four current IDs found **0 critical, 0 high, 49 medium, 5 low** package findings in each image. This is a point-in-time result; review specific findings before production and rescan at release time.
 
@@ -86,4 +88,10 @@ Outstanding before production: validate actual LMS Admin session datasource/life
 
 ## Readiness
 
-**READY FOR STAGING WITH LIMITATIONS.** All 14 isolated validation categories pass for the current local tags, including browser rendering, exports, both databases, auth fail-closed behavior, and context/reverse-proxy flows. Use the production custom image only in a controlled LMS staging deployment with an approved backup/rollback and confirm the listed identity datasource/report authorization boundaries. **Not production-ready and not published.**
+**Prior readiness: READY FOR STAGING WITH LIMITATIONS.** The 14-category full suite passed for the image set recorded in the historical validation section. The report-directory correction has only targeted validation; manual LMS Admin staging remains required. **Not production-ready and not published.**
+
+## Backward-compatible report-directory correction
+
+For the 2026-12-02 LMS integration correction, custom images now resolve the report directory independently of `BIRT_CONTEXT_PATH`. The default is `/usr/local/tomcat/webapps/ROOT/report`; `BIRT_REPORT_DIR` optionally overrides it, and existing `BIRT_VIEWER_WORKING_FOLDER` remains a supported alias. Standard images retain `/opt/birt/reports` as their container default. Tomcat's custom localhost Host now uses `/opt/birt/isolated-appbase`, with the active BIRT context still deployed from the native context descriptor and `/opt/birt/deploy/current`. This prevents the legacy bind mount from being discovered as a second public webapp while keeping it readable by BIRT.
+
+Builds were limited to the two requested custom profiles. The targeted test starts custom development with `BIRT_CONTEXT_PATH=birt-reports`, mounts synthetic reports only at the legacy path, verifies health and the generated `BIRT_VIEWER_WORKING_FOLDER`, executes a report by filename, and confirms report files are not deployed as a separate Tomcat application. Full release validation was not rerun after this small correction, per the repository validation policy and task scope. Existing LMS manual integration remains the next application-level check.

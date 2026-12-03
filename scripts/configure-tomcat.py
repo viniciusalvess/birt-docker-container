@@ -32,6 +32,19 @@ ET.ElementTree(context).write(descriptor,encoding='UTF-8',xml_declaration=True)
 if profile not in ('production','development'): raise SystemExit('Invalid HTTPS profile')
 server=Path('/usr/local/tomcat/conf/server.xml')
 tree=ET.parse(server); root=tree.getroot()
+if os.environ.get('BIRT_VARIANT','standard') == 'custom':
+    hosts=[h for h in root.iter('Host') if h.get('name') == 'localhost']
+    if len(hosts) != 1:
+        raise SystemExit('Expected exactly one localhost Host in Tomcat server.xml')
+    # A legacy report bind mount lives below webapps/ROOT. Keep Tomcat's
+    # deployment appBase isolated and deploy BIRT only from its explicit
+    # Context descriptor. The engine can read the legacy folder without
+    # exposing it as a second public application.
+    host=hosts[0]
+    host.set('appBase','/opt/birt/isolated-appbase')
+    host.set('autoDeploy','false')
+    host.set('deployOnStartup','true')
+    host.set('deployXML','true')
 for conn in root.iter('Connector'):
     if conn.get('port') == '8080':
         if profile == 'production':

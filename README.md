@@ -38,7 +38,7 @@ services:
     ports: ["8080:8080"]
 ```
 
-Named context with stable external report mount:
+Named context using the backward-compatible report mount:
 
 ```yaml
 services:
@@ -49,13 +49,15 @@ services:
       BIRT_USE_SESSION_ID: "true"
     env_file: [.env.birt]
     volumes:
-      - ./reports:/opt/birt/reports
+      - ./reports:/usr/local/tomcat/webapps/ROOT/report
     expose: ["8080"]
 ```
 
-The named context is served at `/birt-reports/`; proxy the complete prefix to port 8080. No prefix stripping or root-level `/webcontent/` route is needed. See [LMS Admin staging](docs/lms-admin.md) and [reverse proxy configuration](docs/reverse-proxy.md).
+For custom images, `/usr/local/tomcat/webapps/ROOT/report` is the default report directory regardless of context, including when `BIRT_CONTEXT_PATH` is omitted. The named context is served at `/birt-reports/`; proxy the complete prefix to port 8080. No prefix stripping or root-level `/webcontent/` route is needed. `/opt/birt/reports` remains available as an optional mount by setting `BIRT_REPORT_DIR=/opt/birt/reports` and mounting the same path. See [LMS Admin staging](docs/lms-admin.md) and [reverse proxy configuration](docs/reverse-proxy.md).
 
 ## Prepare and validate releases
+
+Image build and validation are separate commands. A small change should use its targeted check; the full release suite is for major runtime upgrades, substantial changes, or an explicit request.
 
 PowerShell on Windows:
 
@@ -81,7 +83,7 @@ Publishing is separate. Dry run:
 ./scripts/publish-image.sh 4.25.0 --all --dry-run
 ```
 
-Publishing rules, remote-tag error handling, and mock tests are documented in [docs/publishing.md](docs/publishing.md). Only after explicit release authorization: `./scripts/publish-image.ps1 4.25.0 -All -Authorize` or `./scripts/publish-image.sh 4.25.0 --all --authorize`. Scripts refuse to overwrite existing release tags and never update `latest`.
+Publishing rules, remote-tag error handling, explicit replacement mode, and mock tests are documented in [docs/publishing.md](docs/publishing.md). Publishing requires authorization. Existing tags are refused by default; intentional replacement requires both `-Authorize -ReplaceExisting` (PowerShell) or `--authorize --replace-existing` (Bash). Scripts never update `latest`.
 
 ## Maintenance documentation
 
