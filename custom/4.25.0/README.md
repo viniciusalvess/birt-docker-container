@@ -21,6 +21,8 @@ The default report directory for every context (including omitted `BIRT_CONTEXT_
 
 The production tag sets the Tomcat connector's reported scheme to HTTPS and `secure=true` for TLS-terminating reverse proxies; it does not enable TLS inside Tomcat. The `-dev` tag reports HTTP. Both profiles support `BIRT_CONTEXT_PATH=ROOT` or a safe single named segment such as `birt-reports`.
 
+For `__locale=pt_BR`, the custom image supplies Brazilian Portuguese viewer toolbar labels and the text used by the Run Report, Export Data, Export Report, and Print dialogs, including page navigation. BIRT 4.25.0 does not include a `pt_BR` viewer message bundle, so these strings otherwise fall back to English even though the report locale is set. Any viewer message outside this translated set continues to use BIRT's normal fallback.
+
 ## Authentication
 
 Set `BIRT_USE_SESSION_ID=true` or pass legacy `-DuseSessionId=true` to enable the Jakarta filter. It validates the existing Laravel `__sid`, user/tenant id and UUID contract against the configured `jdbc/birtdbcontext`, and carries the validated identity in a server-side Tomcat session for subsequent viewer calls. It fails closed on missing/expired sessions, mismatched identity claims or DB errors. See [security](../../docs/security.md) and [auth integration](../../docs/testing.md).
